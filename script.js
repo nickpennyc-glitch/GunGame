@@ -598,8 +598,10 @@ function shootPlayer() {
     if (matchMode === 'oneBullet') { shootSide('player'); return; }
     if (!running || dead) return;
 
-    const target = screenToWorld(mouse.x, mouse.y);
-    player.angle = Math.atan2(target.y-player.y,target.x-player.x);
+    if (controlMode !== "mobile") {
+        const target = screenToWorld(mouse.x, mouse.y);
+        player.angle = Math.atan2(target.y-player.y,target.x-player.x);
+    }
     const distance = Math.hypot(enemy.x-player.x,enemy.y-player.y);
 
     if (player.weapon === "axe" && distance <= 60) {
@@ -1721,9 +1723,18 @@ function drawLight(focus = player) {
 }
 
 function drawAim() {
-    if(!player.bullet || !running || dead) return;
+    if (!running || dead) return;
 
-    const target=screenToWorld(mouse.x,mouse.y);
+    let target;
+    if (controlMode === "mobile" && gameMode === "solo") {
+        const aimLength = 800;
+        target = {
+            x: player.x + Math.cos(player.angle) * aimLength,
+            y: player.y + Math.sin(player.angle) * aimLength
+        };
+    } else {
+        target = screenToWorld(mouse.x, mouse.y);
+    }
 
     ctx.save();
     ctx.setLineDash([7,12]);
@@ -1887,7 +1898,7 @@ function render() {
         ctx.restore();
     }
 
-    if(running && !dead && matchMode !== 'oneBullet') {
+    if(running && !dead && matchMode !== 'oneBullet' && controlMode !== "mobile") {
         ctx.save();
         ctx.strokeStyle="#f4d7a7";
         ctx.lineWidth=1.5;
